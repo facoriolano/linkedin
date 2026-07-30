@@ -81,6 +81,11 @@
 
             <!-- Header Quick Actions -->
             <div class="flex items-center gap-3">
+                <button id="btn-api-key" onclick="openApiKeyModal()" class="px-3 py-1.5 text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/50 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="api-key-status">Configurar API Key</span>
+                </button>
+
                 <button id="btn-history-toggle" onclick="toggleHistoryDrawer()" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all flex items-center gap-2">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <span>Histórico (<span id="history-count">0</span>)</span>
@@ -353,17 +358,123 @@
         <span id="toast-message" class="text-xs font-medium">Notificação</span>
     </div>
 
+    <!-- API Key Settings Modal -->
+    <div id="api-key-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden transition-opacity duration-300">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-800 shadow-2xl space-y-5 relative">
+            <button onclick="closeApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-sm">Configurar API Key do Google Gemini</h3>
+                    <p class="text-xs text-slate-400">Sua chave é salva apenas no seu navegador</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Para usar o aplicativo diretamente no GitHub Pages ou computador, insira sua chave gratuita do Google AI Studio.
+                </p>
+
+                <div class="space-y-1.5">
+                    <label for="input-api-key" class="text-xs font-semibold text-slate-200 block">Sua Gemini API Key:</label>
+                    <input 
+                        type="password" 
+                        id="input-api-key" 
+                        placeholder="Cole sua chave AIzaSy..."
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none font-mono">
+                </div>
+
+                <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+                    <div class="font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-question text-blue-400"></i> Como obter uma chave gratuita (30 segundos):
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 pl-1 text-slate-400">
+                        <li>Acesse <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-blue-400 hover:underline">Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a></li>
+                        <li>Faça login com sua conta Google</li>
+                        <li>Clique em <strong>"Create API key"</strong> e copie a chave</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="saveApiKey()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
+                    Salvar Chave
+                </button>
+                <button onclick="removeApiKey()" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-rose-400 rounded-xl text-xs font-medium border border-slate-700 transition" title="Remover chave">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // State Management
         let uploadedImages = []; // Stores objects { base64, mimeType, dataUrl }
         let currentGeneratedData = null; // Holds latest Gemini response
         let postsHistory = [];
 
-        // Load history on start
+        // Load history and API key status on start
         window.addEventListener('DOMContentLoaded', () => {
             loadHistory();
             updateCharCounter();
+            checkApiKeyStatus();
         });
+
+        // API Key Management Functions
+        function getStoredApiKey() {
+            return localStorage.getItem('gemini_api_key') || "";
+        }
+
+        function checkApiKeyStatus() {
+            const key = getStoredApiKey();
+            const statusEl = document.getElementById('api-key-status');
+            const btnEl = document.getElementById('btn-api-key');
+
+            if (key) {
+                statusEl.textContent = "API Key Ativa";
+                btnEl.className = "px-3 py-1.5 text-xs font-medium text-emerald-300 hover:text-emerald-200 bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-700/50 rounded-lg transition-all flex items-center gap-2";
+            } else {
+                statusEl.textContent = "Configurar API Key";
+                btnEl.className = "px-3 py-1.5 text-xs font-medium text-amber-300 hover:text-amber-200 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/50 rounded-lg transition-all flex items-center gap-2";
+            }
+        }
+
+        function openApiKeyModal() {
+            const modal = document.getElementById('api-key-modal');
+            const input = document.getElementById('input-api-key');
+            input.value = getStoredApiKey();
+            modal.classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('api-key-modal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('input-api-key');
+            const val = input.value.trim();
+            if (!val) {
+                showToast("Por favor, digite uma API Key válida.", "warning");
+                return;
+            }
+            localStorage.setItem('gemini_api_key', val);
+            checkApiKeyStatus();
+            closeApiKeyModal();
+            showToast("API Key salva no seu navegador com sucesso!", "success");
+        }
+
+        function removeApiKey() {
+            localStorage.removeItem('gemini_api_key');
+            document.getElementById('input-api-key').value = "";
+            checkApiKeyStatus();
+            closeApiKeyModal();
+            showToast("API Key removida.", "info");
+        }
 
         // Insert prompt preset trigger
         function insertTemplatePrompt() {
@@ -501,6 +612,14 @@ Análise da tese:
                 return;
             }
 
+            // Verify API Key availability
+            const apiKey = getStoredApiKey();
+            if (!apiKey) {
+                openApiKeyModal();
+                showToast('Insira sua Google Gemini API Key para gerar posts!', 'warning');
+                return;
+            }
+
             // UI Loading state
             setLoadingState(true);
 
@@ -554,7 +673,6 @@ ${rawText || "(User provided images for analysis)"}`;
                     });
                 });
 
-                const apiKey = ""; // Left empty for Canvas runtime injection
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
                 const payload = {
@@ -603,12 +721,12 @@ ${rawText || "(User provided images for analysis)"}`;
                     saveToHistory(parsedData, rawText);
                     showToast('Post do LinkedIn e Tickers gerados com sucesso!', 'success');
                 } else {
-                    throw new Error('Resposta inválida do modelo.');
+                    throw new Error('Resposta inválida do modelo ou chave sem permissão.');
                 }
 
             } catch (error) {
                 console.error(error);
-                showToast('Erro ao gerar o post: ' + error.message, 'error');
+                showToast('Erro ao gerar o post: Chave API inválida ou sem cota.', 'error');
             } finally {
                 setLoadingState(false);
             }
