@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Thought Leadership & TradingView Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        linkedin: {
+                            light: '#0077b5',
+                            DEFAULT: '#0a66c2',
+                            dark: '#004182',
+                        },
+                        tradingview: {
+                            blue: '#2962ff',
+                            green: '#089981',
+                            red: '#f23645',
+                            dark: '#131722',
+                            card: '#1e222d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbars and sleek glassmorphism effects */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-linkedin to-blue-500 flex items-center justify-center text-white shadow-lg shadow-linkedin/20">
+                    <i class="fa-brands fa-linkedin-in text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white flex items-center gap-2">
+                        Post Genius <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-tradingview-blue/20 text-tradingview-blue border border-tradingview-blue/30">+ TradingView</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Thought Leadership Post & Financial Ticker Synthesizer</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-3">
+                <button id="btn-history-toggle" onclick="toggleHistoryDrawer()" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Histórico (<span id="history-count">0</span>)</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-1 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Gemini 3.1 Ready
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT COLUMN: Inputs & Configuration (5 cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Input Card -->
+            <div class="glass-card rounded-2xl p-5 shadow-xl flex flex-col gap-4 border border-slate-800">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="font-semibold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-linkedin"></i>
+                        Conteúdo & Prompt
+                    </h2>
+                    <button onclick="insertTemplatePrompt()" class="text-xs bg-linkedin/20 text-blue-300 hover:bg-linkedin/30 border border-linkedin/40 px-2.5 py-1 rounded-md transition flex items-center gap-1.5 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        "Faz post LinkedIn"
+                    </button>
+                </div>
+
+                <!-- Textarea Area -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <label for="post-text-input" class="font-medium">Digite ou cole seu resumo/texto:</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="pasteFromClipboard()" class="text-[11px] text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded transition flex items-center gap-1">
+                                <i class="fa-regular fa-paste text-linkedin"></i> Colar
+                            </button>
+                            <span id="char-counter">0 caracteres</span>
+                        </div>
+                    </div>
+                    <textarea 
+                        id="post-text-input" 
+                        rows="7" 
+                        placeholder="Faz post LinkedIn&#10;&#10;[Cole aqui todo o texto, notícias, tese ou resumo que você quiser usar...]"
+                        class="w-full bg-slate-900 border border-slate-700/80 focus:border-linkedin focus:ring-1 focus:ring-linkedin rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 resize-none transition-all outline-none"
+                        oninput="updateCharCounter()"></textarea>
+                </div>
+
+                <!-- Multi-Image Upload Drop Zone -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-slate-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-images text-indigo-400 mr-1"></i> Anexar Imagens (opcional):</span>
+                        <span class="text-slate-500 font-normal" id="image-count-label">0 imagens</span>
+                    </label>
+                    
+                    <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-700 hover:border-linkedin/60 bg-slate-900/50 hover:bg-slate-900 rounded-xl p-4 text-center cursor-pointer transition-all group">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-500 group-hover:text-linkedin transition-colors mb-1"></i>
+                        <p class="text-xs text-slate-300 font-medium">Clique ou arraste imagens aqui</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Suporta múltiplos gráficos, tabelas ou prints (PNG, JPG, WEBP)</p>
+                        <input type="file" id="file-input" multiple accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <!-- Image Thumbnails Grid -->
+                    <div id="images-preview-container" class="grid grid-cols-4 gap-2 mt-2 hidden"></div>
+                </div>
+
+                <!-- Preset Configurations Badges -->
+                <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800 text-xs space-y-2">
+                    <span class="text-slate-400 font-medium block text-[11px] uppercase tracking-wider">Regras automáticas ativas:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2 py-0.5 bg-blue-950/60 text-blue-300 border border-blue-800/40 rounded-md font-mono text-[11px]"><i class="fa-solid fa-language mr-1"></i>Inglês</span>
+                        <span class="px-2 py-0.5 bg-purple-950/60 text-purple-300 border border-purple-800/40 rounded-md font-mono text-[11px]"><i class="fa-solid fa-briefcase mr-1"></i>Thought Leadership</span>
+                        <span class="px-2 py-0.5 bg-emerald-950/60 text-emerald-300 border border-emerald-800/40 rounded-md font-mono text-[11px]"><i class="fa-solid fa-chart-line mr-1"></i>TradingView Tickers</span>
+                        <span class="px-2 py-0.5 bg-amber-950/60 text-amber-300 border border-amber-800/40 rounded-md font-mono text-[11px]"><i class="fa-solid fa-hashtag mr-1"></i>Hashtags & Call-to-action</span>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button 
+                    id="btn-generate" 
+                    onclick="generateLinkedInPost()" 
+                    class="w-full py-3.5 px-4 bg-gradient-to-r from-linkedin via-blue-600 to-indigo-600 hover:from-linkedin-dark hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-linkedin/25 transition-all flex items-center justify-center gap-2 group active:scale-[0.99]">
+                    <i class="fa-solid fa-paper-plane group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    <span id="btn-text">Gerar Post Otimizado + Tickers</span>
+                </button>
+            </div>
+
+            <!-- Quick Tips Card -->
+            <div class="glass-card rounded-2xl p-4 text-xs text-slate-400 border border-slate-800/80 space-y-2">
+                <h3 class="font-semibold text-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-amber-400"></i> Como funciona a regra do prompt?
+                </h3>
+                <p>
+                    Quando você inicia com <strong class="text-blue-300 font-mono">"Faz post LinkedIn"</strong>, a IA ativa o formato Thought Leadership em inglês, gera uma estrutura com título magnético, bullets de alta relevância, pergunta final e identifica automaticamente os **tickers de ativos e empresas no TradingView**.
+                </p>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Output Preview & TradingView Tickers (7 cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Output Container (Empty State / Skeleton / Real Content) -->
+            <div id="output-wrapper" class="flex flex-col gap-6">
+
+                <!-- INITIAL EMPTY STATE -->
+                <div id="empty-state" class="glass-card rounded-2xl p-12 text-center border border-slate-800 flex flex-col items-center justify-center min-h-[420px]">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-2xl mb-4 shadow-inner">
+                        <i class="fa-solid fa-sparkles text-linkedin/60"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-200 mb-1">Seu post gerado aparecerá aqui</h3>
+                    <p class="text-xs text-slate-400 max-w-sm mb-6">
+                        Insira seu texto e imagens ao lado e clique no botão para gerar o post completo com formatação otimizada para o LinkedIn e ativos do TradingView.
+                    </p>
+                    <button onclick="insertDemoData()" class="px-4 py-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg border border-slate-700 transition">
+                        <i class="fa-solid fa-vial mr-1.5 text-blue-400"></i> Testar com Exemplo de Mercado
+                    </button>
+                </div>
+
+                <!-- LOADING SKELETON STATE (Hidden by default) -->
+                <div id="loading-state" class="glass-card rounded-2xl p-6 border border-slate-800 space-y-6 hidden animate-pulse">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-800"></div>
+                        <div class="space-y-2 flex-1">
+                            <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                            <div class="h-3 bg-slate-800/60 rounded w-1/4"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="h-4 bg-slate-800 rounded w-full"></div>
+                        <div class="h-4 bg-slate-800 rounded w-5/6"></div>
+                        <div class="h-4 bg-slate-800 rounded w-4/6"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-4 border-t border-slate-800">
+                        <div class="h-10 bg-slate-800 rounded-lg"></div>
+                        <div class="h-10 bg-slate-800 rounded-lg"></div>
+                        <div class="h-10 bg-slate-800 rounded-lg"></div>
+                    </div>
+                </div>
+
+                <!-- REAL OUTPUT CONTAINER (Hidden by default) -->
+                <div id="result-container" class="space-y-6 hidden">
+                    
+                    <!-- TradingView Tickers Banner Card -->
+                    <div class="bg-gradient-to-r from-tradingview-dark via-slate-900 to-slate-900 border border-tradingview-blue/40 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-tradingview-blue/10 rounded-full blur-2xl pointer-events-none"></div>
+                        
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800/80 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-tradingview-green animate-ping"></span>
+                                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-line text-tradingview-blue"></i>
+                                    TradingView Tickers Detectados
+                                </h3>
+                            </div>
+                            <button onclick="copyTickersList()" class="text-xs bg-tradingview-blue/20 hover:bg-tradingview-blue/30 text-blue-300 px-3 py-1 rounded-lg border border-tradingview-blue/40 transition flex items-center gap-1.5 font-medium">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copiar Tickers ($)</span>
+                            </button>
+                        </div>
+
+                        <!-- Tickers List Container -->
+                        <div id="tickers-grid" class="flex flex-wrap gap-2.5 pt-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Simulated LinkedIn Post Card -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+                        
+                        <!-- Post Header / Author info -->
+                        <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-slate-700 to-slate-600 flex items-center justify-center text-white font-bold border border-slate-600">
+                                    <i class="fa-solid fa-user-tie text-slate-300 text-lg"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-white flex items-center gap-1.5">
+                                        Your LinkedIn Profile
+                                        <i class="fa-solid fa-circle-check text-linkedin text-xs"></i>
+                                    </h4>
+                                    <p class="text-xs text-slate-400">Thought Leader & Industry Specialist • Now</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons for Output -->
+                            <div class="flex items-center gap-2">
+                                <button onclick="copyFullPost()" id="btn-copy-post" class="px-3 py-1.5 bg-linkedin hover:bg-linkedin-dark text-white rounded-lg text-xs font-semibold shadow-md transition flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Copiar Post</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Post Content -->
+                        <div class="p-5 sm:p-6 space-y-4">
+                            <!-- Headline Callout Banner -->
+                            <div id="post-headline-container" class="bg-slate-950/80 border border-slate-700/60 rounded-xl p-3.5 flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-lg bg-linkedin/20 border border-linkedin/40 flex items-center justify-center text-linkedin shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-heading text-xs"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-linkedin block mb-0.5">Título / Headline Magnético</span>
+                                    <h3 id="post-headline-text" class="text-base sm:text-lg font-bold text-white leading-snug"></h3>
+                                </div>
+                            </div>
+
+                            <div class="text-sm text-slate-200 leading-relaxed font-sans whitespace-pre-wrap select-text selection:bg-linkedin/30" id="post-body-text">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Attached Images Preview Grid (if any) -->
+                        <div id="post-attached-images" class="grid gap-1 px-5 pb-5 hidden"></div>
+
+                        <!-- Post Footer Mock Stats -->
+                        <div class="px-5 py-3 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5">
+                                <span class="flex -space-x-1">
+                                    <span class="w-4 h-4 rounded-full bg-linkedin flex items-center justify-center text-[8px] text-white"><i class="fa-solid fa-thumbs-up"></i></span>
+                                    <span class="w-4 h-4 rounded-full bg-emerald-600 flex items-center justify-center text-[8px] text-white"><i class="fa-solid fa-lightbulb"></i></span>
+                                </span>
+                                Ready to publish on LinkedIn
+                            </span>
+                            <span class="font-mono text-[11px]" id="post-word-count">0 words</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- History Drawer (Slide-over) -->
+    <div id="history-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+        <div id="history-backdrop" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="toggleHistoryDrawer()"></div>
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div id="history-panel" class="w-screen max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
+                
+                <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+                    <h3 class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-linkedin"></i>
+                        Histórico de Posts
+                    </h3>
+                    <button onclick="toggleHistoryDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="history-list">
+                    <p class="text-xs text-slate-500 text-center py-8">Nenhum post salvo ainda no histórico.</p>
+                </div>
+
+                <div class="p-4 border-t border-slate-800 bg-slate-950/50 flex justify-between items-center">
+                    <button onclick="clearHistory()" class="text-xs text-rose-400 hover:text-rose-300 font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> Limpar tudo
+                    </button>
+                    <span class="text-[11px] text-slate-500">Salvo localmente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-800 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-xs font-medium">Notificação</span>
+    </div>
+
+    <script>
+        // State Management
+        let uploadedImages = []; // Stores objects { base64, mimeType, dataUrl }
+        let currentGeneratedData = null; // Holds latest Gemini response
+        let postsHistory = [];
+
+        // Load history on start
+        window.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            updateCharCounter();
+        });
+
+        // Insert prompt preset trigger
+        function insertTemplatePrompt() {
+            const textarea = document.getElementById('post-text-input');
+            const prefix = "Faz post LinkedIn\n\n";
+            if (!textarea.value.startsWith("Faz post LinkedIn")) {
+                textarea.value = prefix + textarea.value;
+            }
+            textarea.focus();
+            updateCharCounter();
+            showToast("Preset 'Faz post LinkedIn' ativado!", "info");
+        }
+
+        // Insert Demo Content
+        function insertDemoData() {
+            const textarea = document.getElementById('post-text-input');
+            textarea.value = `Faz post LinkedIn
+
+A Nvidia (NVDA) ultrapassou as expectativas de receita no último trimestre com uma demanda gigante por chips de IA Hopper e Blackwell. Enquanto isso, o Bitcoin (BTC) continua rondando as máximas impulsionado pelos ETFs spot, e o índice S&P 500 (SPX) registra volatilidade com os dados de inflação dos EUA.
+
+Análise da tese:
+1. O ecossistema de semicondutores continua sendo a espinha dorsal da corrida de IA Generativa.
+2. Institucionais estão usando a liquidez do ecossistema de cripto para diversificação atípica de portfólio.
+3. O cenário macro exige cautela com juros do FED.`;
+            updateCharCounter();
+            generateLinkedInPost();
+        }
+
+        function updateCharCounter() {
+            const textarea = document.getElementById('post-text-input');
+            const charCounter = document.getElementById('char-counter');
+            charCounter.textContent = `${textarea.value.length} caracteres`;
+        }
+
+        // Image Handling
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            processFiles(files);
+        }
+
+        // Drag and drop handlers
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-linkedin', 'bg-slate-800/80');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-linkedin', 'bg-slate-800/80');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-linkedin', 'bg-slate-800/80');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                processFiles(Array.from(e.dataTransfer.files));
+            }
+        });
+
+        function processFiles(files) {
+            const validImages = files.filter(file => file.type.startsWith('image/'));
+            if (validImages.length === 0) return;
+
+            validImages.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const base64Data = dataUrl.split(',')[1];
+                    uploadedImages.push({
+                        mimeType: file.type,
+                        base64: base64Data,
+                        dataUrl: dataUrl,
+                        id: Date.now() + Math.random()
+                    });
+                    renderImagesPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(id) {
+            uploadedImages = uploadedImages.filter(img => img.id !== id);
+            renderImagesPreview();
+        }
+
+        function renderImagesPreview() {
+            const container = document.getElementById('images-preview-container');
+            const countLabel = document.getElementById('image-count-label');
+            
+            countLabel.textContent = `${uploadedImages.length} imagem(ns)`;
+
+            if (uploadedImages.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            container.innerHTML = uploadedImages.map(img => `
+                <div class="relative group aspect-square rounded-lg overflow-hidden border border-slate-700 bg-slate-900">
+                    <img src="${img.dataUrl}" class="w-full h-full object-cover">
+                    <button onclick="removeImage(${img.id})" class="absolute top-1 right-1 bg-rose-600/90 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] hover:bg-rose-700 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Gemini API Execution with Exponential Backoff
+        async function fetchGeminiWithRetry(apiUrl, payload, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (err) {
+                    console.debug(`Attempt ${i + 1} failed. Retrying in ${delay}ms...`);
+                }
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2; // Exponential backoff
+            }
+            throw new Error('Falha ao se comunicar com a API do Gemini após várias tentativas.');
+        }
+
+        // Main Generation Function
+        async function generateLinkedInPost() {
+            const rawText = document.getElementById('post-text-input').value.trim();
+
+            if (!rawText && uploadedImages.length === 0) {
+                showToast('Por favor, digite algum texto ou envie imagens para gerar o post.', 'warning');
+                return;
+            }
+
+            // UI Loading state
+            setLoadingState(true);
+
+            try {
+                // Construct Gemini API Prompt
+            const systemPrompt = `You are an elite LinkedIn Thought Leadership Content Strategist and Financial Analyst.
+When presented with input text and optional images, produce a high-converting, professional LinkedIn post in ENGLISH according to these exact guidelines:
+
+1. LANGUAGE & TONE:
+   - Language: Always ENGLISH.
+   - Tone: Professional, authoritative, visionary, thought leadership. Avoid generic corporate fluff.
+
+2. LINKEDIN POST STRUCTURE:
+   - MANDATORY TITLE / HEADLINE: Every post MUST begin with a punchy, magnetic, attention-grabbing title (with relevant emojis).
+   - Core Insights / Thesis (2-3 well-spaced, impactful paragraphs).
+   - Key Takeaways or Stats in neat Bullet Points (using clean symbols like 🚀, 📈, 🔹 or •).
+   - Engaging Call-To-Action (Open-ended question at the end to maximize comment engagement).
+   - 5-8 Strategic, relevant LinkedIn Hashtags.
+
+3. TRADINGVIEW TICKERS IDENTIFICATION:
+   - Carefully analyze the text and image content for any stocks, cryptocurrencies, indices, commodities, or macroeconomic assets mentioned or relevant.
+   - Produce official TradingView Ticker representations with exchange prefixes when possible (e.g. NASDAQ:NVDA, BINANCE:BTCUSDT, INDEX:SPX, TVC:GOLD, NYSE:PLTR, NASDAQ:AAPL, AMEX:SPY, FOREX:EURUSD).
+   - For each ticker, provide: symbol, asset name, and short category.
+
+OUTPUT FORMAT:
+Return ONLY valid JSON strictly matching this schema:
+{
+  "headline": "Magnetic Title / Headline with emoji (e.g. 🚀 The Future of AI in Modern Finance)",
+  "fullPost": "Complete formatted LinkedIn post with line breaks and emojis, starting directly with the title",
+  "tickers": [
+    { "symbol": "NASDAQ:NVDA", "name": "Nvidia Corp", "category": "Stock", "cleanSymbol": "NVDA" }
+  ],
+  "hashtags": ["#AI", "#Markets", "#TechLeadership"],
+  "wordCount": 180
+}`;
+
+            const userPromptText = `Process the following user content and generate the LinkedIn Thought Leadership post and TradingView Tickers:
+
+User Text Input:
+${rawText || "(User provided images for analysis)"}`;
+
+                // Construct parts array (text + images)
+                const parts = [{ text: userPromptText }];
+                
+                uploadedImages.forEach(img => {
+                    parts.push({
+                        inlineData: {
+                            mimeType: img.mimeType,
+                            data: img.base64
+                        }
+                    });
+                });
+
+                const apiKey = ""; // Left empty for Canvas runtime injection
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ role: 'user', parts: parts }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "headline": { "type": "STRING" },
+                                "fullPost": { "type": "STRING" },
+                                "tickers": {
+                                    "type": "ARRAY",
+                                    "items": {
+                                        "type": "OBJECT",
+                                        "properties": {
+                                            "symbol": { "type": "STRING" },
+                                            "name": { "type": "STRING" },
+                                            "category": { "type": "STRING" },
+                                            "cleanSymbol": { "type": "STRING" }
+                                        },
+                                        "required": ["symbol", "name", "category", "cleanSymbol"]
+                                    }
+                                },
+                                "hashtags": {
+                                    "type": "ARRAY",
+                                    "items": { "type": "STRING" }
+                                },
+                                "wordCount": { "type": "INTEGER" }
+                            },
+                            "required": ["headline", "fullPost", "tickers", "hashtags", "wordCount"]
+                        }
+                    }
+                };
+
+                const result = await fetchGeminiWithRetry(apiUrl, payload);
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const jsonText = candidate.content.parts[0].text;
+                    const parsedData = JSON.parse(jsonText);
+                    
+                    currentGeneratedData = parsedData;
+                    renderResult(parsedData);
+                    saveToHistory(parsedData, rawText);
+                    showToast('Post do LinkedIn e Tickers gerados com sucesso!', 'success');
+                } else {
+                    throw new Error('Resposta inválida do modelo.');
+                }
+
+            } catch (error) {
+                console.error(error);
+                showToast('Erro ao gerar o post: ' + error.message, 'error');
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        function renderResult(data) {
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+
+            // 1. Render Tickers
+            const tickersGrid = document.getElementById('tickers-grid');
+            if (data.tickers && data.tickers.length > 0) {
+                tickersGrid.innerHTML = data.tickers.map(t => {
+                    const tvUrl = `https://www.tradingview.com/symbols/${encodeURIComponent(t.symbol)}/`;
+                    return `
+                        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700/80 hover:border-tradingview-blue/60 rounded-xl px-3 py-2 text-xs transition group shadow-sm">
+                            <span class="font-mono font-bold text-emerald-400">$${t.cleanSymbol || t.symbol}</span>
+                            <div class="flex flex-col border-l border-slate-800 pl-2">
+                                <span class="text-[11px] font-semibold text-slate-200 line-clamp-1">${t.name}</span>
+                                <span class="text-[9px] text-slate-400">${t.symbol} • ${t.category}</span>
+                            </div>
+                            <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" title="Ver gráfico no TradingView" class="ml-1 text-slate-500 hover:text-tradingview-blue transition">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                tickersGrid.innerHTML = `<span class="text-xs text-slate-500 italic">Nenhum ticker financeiro específico identificado neste contexto.</span>`;
+            }
+
+            // 2. Render Headline & Post Text
+            const headlineEl = document.getElementById('post-headline-text');
+            const postBody = document.getElementById('post-body-text');
+
+            if (data.headline) {
+                headlineEl.textContent = data.headline;
+                document.getElementById('post-headline-container').classList.remove('hidden');
+            } else {
+                document.getElementById('post-headline-container').classList.add('hidden');
+            }
+
+            // Ensure fullPost formatted version has title at top
+            let formattedPost = data.fullPost || '';
+            if (data.headline && !formattedPost.toLowerCase().includes(data.headline.toLowerCase().trim())) {
+                formattedPost = `${data.headline}\n\n` + formattedPost;
+            }
+
+            postBody.textContent = formattedPost;
+            currentGeneratedData.formattedFullPost = formattedPost;
+
+            // 3. Render Attached Images in Preview (if uploaded)
+            const attachedImagesContainer = document.getElementById('post-attached-images');
+            if (uploadedImages.length > 0) {
+                attachedImagesContainer.classList.remove('hidden');
+                const gridCols = uploadedImages.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
+                attachedImagesContainer.className = `grid gap-2 px-5 pb-5 ${gridCols}`;
+                attachedImagesContainer.innerHTML = uploadedImages.map(img => `
+                    <div class="rounded-xl overflow-hidden border border-slate-800 max-h-60 bg-slate-950">
+                        <img src="${img.dataUrl}" class="w-full h-full object-cover">
+                    </div>
+                `).join('');
+            } else {
+                attachedImagesContainer.classList.add('hidden');
+                attachedImagesContainer.innerHTML = '';
+            }
+
+            // 4. Stats
+            const words = formattedPost.trim().split(/\s+/).length;
+            document.getElementById('post-word-count').textContent = `${words} palavras ~ ${Math.ceil(words/200)} min leitura`;
+        }
+
+        // Copy Actions
+        function copyFullPost() {
+            if (!currentGeneratedData) return;
+            const textToCopy = currentGeneratedData.formattedFullPost || currentGeneratedData.fullPost;
+            copyToClipboard(textToCopy, "Post do LinkedIn (com Título) copiado!");
+        }
+
+        function copyTickersList() {
+            if (!currentGeneratedData || !currentGeneratedData.tickers) return;
+            
+            // Format tickers list (e.g. $NVDA $BTCUSD $SPX)
+            const tickersText = currentGeneratedData.tickers.map(t => `$${t.cleanSymbol || t.symbol}`).join(' ');
+            const detailedTickers = currentGeneratedData.tickers.map(t => `${t.symbol} (${t.name})`).join('\n');
+            
+            const clipboardText = `TradingView Tickers:\n${tickersText}\n\nFull Symbols:\n${detailedTickers}`;
+            copyToClipboard(clipboardText, "Tickers do TradingView copiados!");
+        }
+
+        // Standard robust Copy implementation (fallback compliant)
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Erro ao copiar texto.', 'error');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Loading UI state
+        function setLoadingState(isLoading) {
+            const btn = document.getElementById('btn-generate');
+            const btnText = document.getElementById('btn-text');
+            const emptyState = document.getElementById('empty-state');
+            const loadingState = document.getElementById('loading-state');
+            const resultContainer = document.getElementById('result-container');
+
+            if (isLoading) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btnText.textContent = "Analisando & Criando Post...";
+                emptyState.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btnText.textContent = "Gerar Post Otimizado + Tickers";
+                loadingState.classList.add('hidden');
+            }
+        }
+
+        function saveToHistory(data, originalPrompt) {
+            const historyItem = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                headline: data.headline,
+                data: data,
+                promptSnippet: originalPrompt.slice(0, 80) + '...'
+            };
+
+            postsHistory.unshift(historyItem);
+            if (postsHistory.length > 20) postsHistory.pop(); // Max 20 items
+
+            try {
+                localStorage.setItem('linkedin_posts_history', JSON.stringify(postsHistory));
+            } catch (e) { console.error(e); }
+
+            updateHistoryUI();
+        }
+
+        function loadHistory() {
+            try {
+                const saved = localStorage.getItem('linkedin_posts_history');
+                if (saved) {
+                    postsHistory = JSON.parse(saved);
+                    updateHistoryUI();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function updateHistoryUI() {
+            document.getElementById('history-count').textContent = postsHistory.length;
+            const historyList = document.getElementById('history-list');
+
+            if (postsHistory.length === 0) {
+                historyList.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Nenhum post salvo ainda no histórico.</p>`;
+                return;
+            }
+
+            historyList.innerHTML = postsHistory.map(item => `
+                <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-xl hover:border-slate-700 transition cursor-pointer space-y-1.5" onclick="loadFromHistory(${item.id})">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400">
+                        <span class="text-blue-400 font-semibold"><i class="fa-brands fa-linkedin mr-1"></i>Thought Leadership</span>
+                        <span>${item.timestamp}</span>
+                    </div>
+                    <h5 class="text-xs font-bold text-slate-200 line-clamp-1">${item.headline || 'Post LinkedIn'}</h5>
+                    <p class="text-[11px] text-slate-400 line-clamp-2">${item.promptSnippet}</p>
+                    <div class="flex gap-1 pt-1">
+                        ${(item.data.tickers || []).slice(0,3).map(t => `<span class="text-[9px] bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded font-mono">$${t.cleanSymbol || t.symbol}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadFromHistory(id) {
+            const item = postsHistory.find(i => i.id === id);
+            if (item) {
+                currentGeneratedData = item.data;
+                renderResult(item.data);
+                toggleHistoryDrawer();
+                showToast("Post do histórico carregado!", "info");
+            }
+        }
+
+        function clearHistory() {
+            postsHistory = [];
+            localStorage.removeItem('linkedin_posts_history');
+            updateHistoryUI();
+            showToast("Histórico apagado.", "info");
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    const textarea = document.getElementById('post-text-input');
+                    textarea.value = text;
+                    updateCharCounter();
+                    showToast("Texto colado com sucesso!", "success");
+                }
+            } catch (err) {
+                showToast("Use Ctrl+V no teclado para colar o texto.", "info");
+            }
+        }
+
+        function toggleHistoryDrawer() {
+            const drawer = document.getElementById('history-drawer');
+            const backdrop = document.getElementById('history-backdrop');
+            const panel = document.getElementById('history-panel');
+            
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    backdrop.classList.add('opacity-100');
+                    panel.classList.remove('translate-x-full');
+                    panel.classList.add('translate-x-0');
+                }, 10);
+            } else {
+                backdrop.classList.remove('opacity-100');
+                backdrop.classList.add('opacity-0');
+                panel.classList.remove('translate-x-0');
+                panel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    drawer.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Custom Toast Notification System
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark text-rose-400 text-lg';
+            } else if (type === 'warning') {
+                toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
